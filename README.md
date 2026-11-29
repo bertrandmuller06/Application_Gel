@@ -19,7 +19,7 @@ Les fichiers sont déjà dans ce dépôt. Il reste à :
 
 ## Étape 2 : installer l'appli sur le téléphone
 
-**Le plus simple : le QR code.** Sur l'ordinateur, ouvrez `https://VOTRE-PSEUDO.github.io/alerte-gel/installer.html` (ou touchez « 📲 Installer sur un téléphone » en bas de l'appli). Scannez le QR code avec l'appareil photo du téléphone, puis suivez les 3 petites étapes affichées. Pratique aussi pour l'installer sur le téléphone de quelqu'un d'autre.
+**Le plus simple : le QR code.** Sur l'ordinateur, ouvrez `https://bertrandmuller06.github.io/Application_Gel/installer.html` (ou touchez « 📲 Installer sur un téléphone » en bas de l'appli). Scannez le QR code avec l'appareil photo du téléphone, puis suivez les 3 petites étapes affichées. Pratique aussi pour l'installer sur le téléphone de quelqu'un d'autre.
 
 Sans QR code :
 
