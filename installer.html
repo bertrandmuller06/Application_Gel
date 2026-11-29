@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Alerte Gel</title>
+<meta name="theme-color" content="#4caf6a">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --fond:#eef8ec; --texte:#2f4a35; --doux:#7a9580; --vert:#4caf6a; --vertfonce:#2f8a4c; --menthe:#d9f2dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px 40px; color:var(--texte); background:var(--fond);
+         font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Varela Round", system-ui, sans-serif;
+         background-image: radial-gradient(circle at 10% 0%, #d6f0d3 0, transparent 40%), radial-gradient(circle at 100% 30%, #e2f5dc 0, transparent 35%); }
+  main { max-width:520px; margin:0 auto; text-align:center; }
+  h1 { color:var(--vertfonce); margin:0 0 4px; }
+  .carte { background:#fff; border-radius:26px; padding:22px; margin:16px 0; box-shadow:0 6px 18px rgba(60,120,70,.12); }
+  #qr { display:inline-block; padding:14px; background:#fff; border-radius:22px; border:4px solid var(--menthe); }
+  #qr svg, #qr img { display:block; width:260px; height:260px; }
+  .adresse { word-break:break-all; color:var(--vertfonce); font-weight:700; margin-top:12px; }
+  .doux { color:var(--doux); font-size:.92rem; }
+  .etapes { text-align:left; display:flex; gap:12px; flex-wrap:wrap; }
+  .etapes > div { flex:1; min-width:200px; background:var(--fond); border-radius:20px; padding:14px 16px; }
+  .etapes ol { margin:6px 0 0; padding-left:20px; line-height:1.5; }
+  .alerte { background:#fff6dc; border-radius:18px; padding:12px; margin-bottom:12px; }
+  input { width:100%; padding:13px; border-radius:16px; border:2px solid var(--menthe); font:inherit; color:inherit; margin-top:8px; }
+  a.retour { color:var(--vertfonce); font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📲 Installer Alerte Gel</h1>
+  <p class="doux">Scannez ce code avec l'appareil photo du téléphone 🌱</p>
+
+  <div class="carte">
+    <div id="avertissement" class="alerte" hidden>
+      Cette page est ouverte depuis l'ordinateur : le téléphone ne pourra pas l'ouvrir.
+      Collez ici l'adresse en ligne de l'appli (par ex. <b>https://votre-pseudo.github.io/alerte-gel/</b>) :
+      <input id="adresseSaisie" placeholder="https://…github.io/alerte-gel/">
+    </div>
+    <div id="qr">⏳</div>
+    <div class="adresse" id="adresse"></div>
+  </div>
+
+  <div class="carte etapes">
+    <div>
+      <strong>🤖 Android</strong>
+      <ol>
+        <li>Scannez le code, ouvrez le lien dans <b>Chrome</b>.</li>
+        <li>Menu <b>⋮</b> → <b>Installer l'application</b>.</li>
+        <li>Ouvrez l'appli et choisissez votre lieu.</li>
+      </ol>
+    </div>
+    <div>
+      <strong>🍏 iPhone</strong>
+      <ol>
+        <li>Scannez le code, ouvrez le lien dans <b>Safari</b>.</li>
+        <li>Bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>.</li>
+        <li>Ouvrez l'appli <b>depuis l'icône</b> et choisissez votre lieu.</li>
+      </ol>
+    </div>
+  </div>
+
+  <a class="retour" href="./">← Retour à l'appli</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"
+        integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"
+        crossorigin="anonymous"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function dessiner(adresse) {
+  $('adresse').textContent = adresse;
+  if (typeof qrcode === 'undefined') { $('qr').textContent = 'Connexion internet nécessaire pour afficher le QR code.'; return; }
+  const qr = qrcode(0, 'M');
+  qr.addData(adresse);
+  qr.make();
+  $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+  const svg = $('qr').querySelector('svg');
+  svg.querySelectorAll('path, rect').forEach((el) => { if (el.getAttribute('fill') === 'black' || el.getAttribute('fill') === '#000000') el.setAttribute('fill', '#24593a'); });
+}
+
+const appli = new URL('./', location.href).href;
+const local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+if (local) {
+  $('avertissement').hidden = false;
+  const memo = localStorage.getItem('adresseAppli') || '';
+  $('adresseSaisie').value = memo;
+  if (memo) dessiner(memo); else $('qr').textContent = '👆 Collez l’adresse ci-dessus';
+  $('adresseSaisie').oninput = () => {
+    const v = $('adresseSaisie').value.trim();
+    localStorage.setItem('adresseAppli', v);
+    if (/^https:\/\/\S+$/.test(v)) dessiner(v);
+  };
+} else {
+  dessiner(appli);
+}
+</script>
+</body>
+</html>

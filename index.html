@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alerte Gel</title>
+<meta name="theme-color" content="#4caf6a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --fond:#eef8ec; --carte:#ffffff; --texte:#2f4a35; --doux:#7a9580; --vert:#4caf6a; --vertfonce:#2f8a4c;
+          --menthe:#d9f2dc; --glace:#e3f3ff; --glacebord:#9fd3ff; --ombre:0 6px 18px rgba(60,120,70,.12); }
+  * { box-sizing: border-box; }
+  html { background:var(--fond); min-height:100%; }
+  body { margin:0; min-height:100vh; color:var(--texte); background:var(--fond);
+         font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Varela Round", system-ui, sans-serif;
+         padding: max(18px, env(safe-area-inset-top)) 16px 40px;
+         background-image: radial-gradient(circle at 10% 0%, #d6f0d3 0, transparent 40%), radial-gradient(circle at 100% 30%, #e2f5dc 0, transparent 35%); }
+  main { max-width: 460px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 6px 0 2px; text-align:center; color:var(--vertfonce); letter-spacing:.5px; }
+  .sous-titre { text-align:center; color:var(--doux); margin:0 0 18px; font-size:.95rem; }
+  .carte { background:var(--carte); border-radius:26px; padding:18px; margin-bottom:16px; box-shadow:var(--ombre); }
+  .carte > strong { font-size:1.05rem; }
+  #etat { text-align:center; padding:26px 18px; background:var(--menthe); border:3px solid #fff; }
+  #etat .icone { font-size:4rem; display:inline-block; animation: balance 3s ease-in-out infinite; transform-origin: 50% 90%; }
+  #etat .titre { font-size:1.3rem; font-weight:800; margin:10px 0 6px; color:var(--vertfonce); }
+  #etat.gel { background:var(--glace); border-color:var(--glacebord); }
+  #etat.gel .titre { color:#2b6ea6; }
+  #etat.gel .icone { animation: frisson .25s linear infinite; }
+  @keyframes balance { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes frisson { 0%,100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  .doux { color:var(--doux); font-size:.9rem; }
+  .jours { display:flex; gap:10px; }
+  .jour { flex:1; text-align:center; background:var(--fond); border-radius:20px; padding:12px 4px; }
+  .jour .emoji { font-size:1.6rem; }
+  .jour .min { font-size:1.15rem; font-weight:800; color:var(--vertfonce); }
+  .jour .min.froid { color:#2b6ea6; }
+  label { display:block; margin:12px 0 4px; font-size:.88rem; color:var(--doux); }
+  input { width:100%; padding:13px 14px; border-radius:16px; border:2px solid var(--menthe); background:#fbfefb; color:var(--texte);
+          font-size:1rem; font-family:inherit; outline:none; }
+  input:focus { border-color:var(--vert); }
+  button { width:100%; padding:14px; border:0; border-radius:999px; font-size:1rem; font-weight:700; margin-top:10px; cursor:pointer;
+           background:var(--vert); color:#fff; font-family:inherit; box-shadow:0 4px 0 var(--vertfonce); transition: transform .1s; }
+  button:active { transform: translateY(3px); box-shadow:0 1px 0 var(--vertfonce); }
+  button.secondaire { background:var(--menthe); color:var(--vertfonce); box-shadow:0 4px 0 #b5dfba; }
+  .ligne { display:flex; gap:10px; }
+  .ligne > * { flex:1; }
+  #resultats button { background:var(--fond); color:var(--texte); text-align:left; font-weight:600; box-shadow:none; border-radius:16px; margin-top:6px; }
+  #message { min-height:1.2em; }
+  .pied { text-align:center; margin-top:6px; }
+  .pied a { color:var(--vertfonce); font-weight:700; text-decoration:none; background:#fff; padding:10px 18px; border-radius:999px; box-shadow:var(--ombre); display:inline-block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌱 Alerte Gel 🌱</h1>
+  <p class="sous-titre">Je veille sur vos plantes quand il fait froid</p>
+
+  <section id="etat" class="carte">
+    <div class="icone">🪴</div>
+    <div class="titre">Coucou !</div>
+    <div class="doux">Dites-moi où habitent vos plantes, juste en dessous.</div>
+  </section>
+
+  <section class="carte" id="blocJours" hidden>
+    <div class="jours" id="jours"></div>
+    <p class="doux" id="maj" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="carte">
+    <strong>🔔 Notifications</strong>
+    <p class="doux" id="etatNotif">…</p>
+    <button id="btnNotif">Activer les notifications</button>
+    <button id="btnTest" class="secondaire">Tester une notification 🐞</button>
+  </section>
+
+  <section class="carte">
+    <strong>🌿 Réglages</strong>
+    <p class="doux" id="lieuActuel">Aucun lieu choisi.</p>
+    <button id="btnGps">📍 Utiliser ma position</button>
+    <label for="ville">… ou chercher une ville</label>
+    <div class="ligne"><input id="ville" placeholder="ex. Lyon" autocomplete="off"></div>
+    <div id="resultats"></div>
+    <div class="ligne">
+      <div><label for="seuil">Alerter sous (°C)</label><input id="seuil" type="number" step="0.5" value="0"></div>
+      <div><label for="heures">Prévenir (heures avant)</label><input id="heures" type="number" min="12" max="72" step="6" value="48"></div>
+    </div>
+    <p class="doux" id="message"></p>
+  </section>
+
+  <p class="pied"><a href="installer.html">📲 Installer sur un téléphone (QR code)</a></p>
+</main>
+
+<script src="gel.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let registration = null;
+
+function afficherMessage(t) { $('message').textContent = t; }
+
+async function rafraichir() {
+  const cfg = await GEL.lireConfig();
+  $('seuil').value = cfg.seuil;
+  $('heures').value = cfg.heures;
+  $('lieuActuel').textContent = cfg.lat === null ? 'Aucun lieu choisi.' : `Lieu : ${cfg.lieu} (latitude ${cfg.lat}, longitude ${cfg.lon})`;
+  if (cfg.lat === null) return;
+
+  const etat = $('etat');
+  try {
+    const { data, res } = await GEL.verifierEtNotifier(registration);
+    if (res.gel) {
+      etat.className = 'carte gel';
+      etat.innerHTML = `<div class="icone">🥶</div><div class="titre">Brrr ! Rentrez les plantes 🧣</div>
+        <div>${GEL.messageAlerte(res).replace(' Pensez à rentrer les plantes !', '')}</div>`;
+    } else {
+      etat.className = 'carte ok';
+      const m = res.min ? `Minimum prévu : ${GEL.degres(res.min.temp)} ${GEL.quand(res.min.heure, res.aujourdhui)}.` : '';
+      etat.innerHTML = `<div class="icone">🪴</div><div class="titre">Tout va bien, pas de gel 🌞</div>
+        <div class="doux">Rien à craindre dans les ${cfg.heures} prochaines heures.</div>
+        <div class="doux">${m}</div>`;
+    }
+    const noms = ["Aujourd'hui", 'Demain', 'Après-dem.'];
+    $('jours').innerHTML = data.daily.time.map((j, i) => {
+      const tmin = data.daily.temperature_2m_min[i], tmax = data.daily.temperature_2m_max[i];
+      const emoji = tmin < cfg.seuil ? '❄️' : (tmin < cfg.seuil + 3 ? '🌥️' : '🌱');
+      return `<div class="jour"><div class="doux">${noms[i] || j}</div><div class="emoji">${emoji}</div>
+        <div class="min ${tmin < cfg.seuil ? 'froid' : ''}">${GEL.degres(tmin)}</div>
+        <div class="doux">max ${GEL.degres(tmax)}</div></div>`;
+    }).join('');
+    $('blocJours').hidden = false;
+    $('maj').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    etat.className = 'carte';
+    etat.innerHTML = `<div class="icone">🐌</div><div class="titre">Météo injoignable</div><div class="doux">${e.message}</div>`;
+  }
+}
+
+async function choisirLieu(lat, lon, lieu) {
+  const cfg = await GEL.lireConfig();
+  Object.assign(cfg, { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, lieu, dernierAvis: '' });
+  await GEL.ecrireConfig(cfg);
+  $('resultats').innerHTML = '';
+  $('ville').value = '';
+  afficherMessage('C’est noté, je surveille ce coin-là 🌱');
+  rafraichir();
+}
+
+$('btnGps').onclick = () => {
+  if (!navigator.geolocation) return afficherMessage('Position non disponible sur cet appareil.');
+  afficherMessage('Recherche de votre position…');
+  navigator.geolocation.getCurrentPosition(
+    (p) => choisirLieu(p.coords.latitude, p.coords.longitude, 'ma position'),
+    () => afficherMessage('Position refusée : cherchez plutôt votre ville.'),
+    { timeout: 15000 }
+  );
+};
+
+let minuterie;
+$('ville').oninput = () => {
+  clearTimeout(minuterie);
+  const nom = $('ville').value.trim();
+  if (nom.length < 2) { $('resultats').innerHTML = ''; return; }
+  minuterie = setTimeout(async () => {
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=fr&name=' + encodeURIComponent(nom));
+      const j = await r.json();
+      $('resultats').innerHTML = '';
+      (j.results || []).forEach((v) => {
+        const b = document.createElement('button');
+        b.textContent = [v.name, v.postcodes && v.postcodes[0], v.admin1, v.country].filter(Boolean).join(', ');
+        b.onclick = () => choisirLieu(v.latitude, v.longitude, v.name);
+        $('resultats').appendChild(b);
+      });
+      if (!j.results) $('resultats').innerHTML = '<p class="doux">Aucune ville trouvée.</p>';
+    } catch { afficherMessage('Recherche impossible sans connexion.'); }
+  }, 400);
+};
+
+async function enregistrerReglage() {
+  const cfg = await GEL.lireConfig();
+  cfg.seuil = parseFloat($('seuil').value) || 0;
+  cfg.heures = Math.min(72, Math.max(12, parseInt($('heures').value, 10) || 48));
+  cfg.dernierAvis = '';
+  await GEL.ecrireConfig(cfg);
+  rafraichir();
+}
+$('seuil').onchange = enregistrerReglage;
+$('heures').onchange = enregistrerReglage;
+
+async function majEtatNotif() {
+  const t = $('etatNotif');
+  if (!('Notification' in window) || !registration) {
+    t.textContent = "Sur iPhone, installez d'abord l'appli sur l'écran d'accueil (Partager → Sur l'écran d'accueil).";
+    return;
+  }
+  if (Notification.permission === 'denied') { t.textContent = 'Notifications bloquées dans les réglages du téléphone.'; return; }
+  if (Notification.permission !== 'granted') { t.textContent = 'Notifications désactivées.'; return; }
+  $('btnNotif').hidden = true;
+  let fond = false;
+  if ('periodicSync' in registration) {
+    try {
+      const p = await navigator.permissions.query({ name: 'periodic-background-sync' });
+      if (p.state === 'granted') {
+        await registration.periodicSync.register('verif-gel', { minInterval: 6 * 3600e3 });
+        fond = true;
+      }
+    } catch {}
+  }
+  t.textContent = fond
+    ? "✅ Activées. Le téléphone vérifie aussi la météo en arrière-plan, quelques fois par jour."
+    : "✅ Activées quand vous ouvrez l'appli. Pour être prévenu appli fermée, suivez l'étape « alertes automatiques » du guide.";
+}
+
+$('btnNotif').onclick = async () => {
+  if (!('Notification' in window)) return majEtatNotif();
+  await Notification.requestPermission();
+  await majEtatNotif();
+  rafraichir();
+};
+
+$('btnTest').onclick = async () => {
+  if (!registration || !('Notification' in window)) return majEtatNotif();
+  if (Notification.permission !== 'granted') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return majEtatNotif();
+  registration.showNotification('❄️ Test Alerte Gel', { body: 'Les notifications fonctionnent.', icon: 'icon-192.png' });
+};
+
+(async () => {
+  if ('serviceWorker' in navigator) {
+    try {
+      await navigator.serviceWorker.register('sw.js');
+      registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((ok) => setTimeout(() => ok(null), 4000))
+      ]);
+    } catch (e) { console.warn(e); }
+  }
+  await majEtatNotif();
+  rafraichir();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rafraichir(); });
+})();
+</script>
+</body>
+</html>

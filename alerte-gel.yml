@@ -1,0 +1,39 @@
+name: Alerte gel
+
+on:
+  schedule:
+    # 6 h et 16 h UTC = 7 h et 17 h à Paris en hiver
+    - cron: "0 6,16 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer seulement une notification de test"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la météo et prévenir
+        env:
+          LATITUDE: ${{ secrets.LATITUDE }}
+          LONGITUDE: ${{ secrets.LONGITUDE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SEUIL: ${{ vars.SEUIL }}
+          HEURES: ${{ vars.HEURES }}
+        run: python3 verifier_gel.py ${{ inputs.test && '--test' || '' }}
+
+      # GitHub met en pause les tâches planifiées après 60 jours sans activité :
+      # on la réactive à chaque passage pour qu'elle tourne tout l'hiver sans intervention.
+      - name: Garder l'alerte active
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/alerte-gel.yml/enable" || true
