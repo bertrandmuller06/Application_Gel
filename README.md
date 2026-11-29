@@ -12,13 +12,10 @@ Tout est gratuit. Comptez environ 15 minutes en tout.
 
 ## Étape 1 : mettre l'appli en ligne (GitHub Pages)
 
-Un téléphone ne peut installer l'appli que si elle est en ligne avec une adresse `https://`. GitHub l'héberge gratuitement.
-
-1. Créez un compte sur <https://github.com> (si vous n'en avez pas).
-2. En haut à droite, **+** → **New repository**. Nom : `alerte-gel`. Cochez **Public**. Cliquez **Create repository**.
-3. Sur la page suivante, cliquez le lien **uploading an existing file**, puis glissez **tous les fichiers de ce dossier** (`index.html`, `gel.js`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `installer.html`, `verifier_gel.py`, `alerte-gel.yml`, `.nojekyll`, ce fichier). Cliquez **Commit changes**.
-4. Allez dans **Settings** → **Pages**. Sous « Branch », choisissez **main** et **/ (root)**, puis **Save**.
-5. Attendez une minute : votre appli est à l'adresse `https://VOTRE-PSEUDO.github.io/alerte-gel/`.
+Les fichiers sont déjà dans ce dépôt. Il reste à :
+1. Rendre le dépôt public (GitHub Pages est gratuit seulement pour les dépôts publics) : **Settings** → **General** → tout en bas **Change visibility** → **Public**. Vos coordonnées restent privées, car elles sont dans des secrets (étape 3).
+2. **Settings** → **Pages** → sous « Branch », choisissez **main** et **/ (root)**, puis **Save**.
+3. Une minute plus tard, l'appli est à l'adresse `https://bertrandmuller06.github.io/Application_Gel/`.
 
 ## Étape 2 : installer l'appli sur le téléphone
 
@@ -47,14 +44,13 @@ Deux fois par jour (7 h et 17 h), GitHub vérifie la météo pour vous et, s'il 
 1. **Sur le téléphone**, installez l'appli gratuite **ntfy** (Play Store ou App Store).
 2. Dans ntfy, touchez **+** et abonnez-vous à un canal au nom inventé et difficile à deviner, par exemple `gel-jardin-7k3q9x`. Notez-le. (Toute personne qui connaît ce nom peut lire les messages : ne mettez rien de personnel dedans.)
 3. Récupérez la latitude et la longitude de vos plantes : elles s'affichent dans Alerte Gel, rubrique Réglages, une fois le lieu choisi.
-4. **Sur GitHub**, dans votre dépôt `alerte-gel` : **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Créez ces 3 secrets :
+4. **Sur GitHub**, dans ce dépôt : **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Créez ces 3 secrets :
    - `LATITUDE` : par exemple `45.76`
    - `LONGITUDE` : par exemple `4.84`
    - `NTFY_TOPIC` : le nom de votre canal, par exemple `gel-jardin-7k3q9x`
 
    (Ce sont des « secrets » : ils restent invisibles même si le dépôt est public.)
-5. Activez la vérification automatique : **Add file** → **Create new file**. Comme nom de fichier, tapez exactement `.github/workflows/alerte-gel.yml`. Collez dedans tout le contenu du fichier `alerte-gel.yml` de ce dossier, puis **Commit changes**.
-6. Testez : onglet **Actions** → **Alerte gel** → **Run workflow**, cochez « Envoyer seulement une notification de test » → **Run workflow**. La notification arrive sur le téléphone en moins d'une minute.
+5. Testez : onglet **Actions** → **Alerte gel** → **Run workflow**, cochez « Envoyer seulement une notification de test » → **Run workflow**. La notification arrive sur le téléphone en moins d'une minute.
 
 C'est tout : ça tourne ensuite tout seul, tout l'hiver.
 
@@ -96,4 +92,4 @@ python verifier_gel.py
 | `sw.js` | Fonctionnement hors ligne et vérification en arrière-plan |
 | `manifest.webmanifest`, `icon-*.png` | Nom et icône de l'appli installée |
 | `verifier_gel.py` | Vérification automatique qui envoie l'alerte ntfy |
-| `alerte-gel.yml` | Programme la vérification à 7 h et 17 h sur GitHub |
+| `.github/workflows/alerte-gel.yml` | Programme la vérification à 7 h et 17 h sur GitHub |
