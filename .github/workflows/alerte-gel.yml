@@ -28,6 +28,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           SEUIL: ${{ vars.SEUIL }}
           HEURES: ${{ vars.HEURES }}
+          ICONE_URL: ${{ vars.ICONE_URL }}
         run: python3 verifier_gel.py ${{ inputs.test && '--test' || '' }}
 
       # GitHub met en pause les tâches planifiées après 60 jours sans activité :

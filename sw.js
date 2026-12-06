@@ -1,8 +1,8 @@
 // Service worker : fonctionnement hors ligne + vérification en arrière-plan (Android / Chrome).
 importScripts('./gel.js');
 
-const CACHE = 'alerte-gel-v2';
-const FICHIERS = ['./', './index.html', './gel.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './installer.html'];
+const CACHE = 'alerte-gel-v3';
+const FICHIERS = ['./', './index.html', './gel.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png', './installer.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

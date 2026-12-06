@@ -5,6 +5,8 @@ Réglages (variables d'environnement) :
   NTFY_TOPIC           nom du canal ntfy auquel le téléphone est abonné
   SEUIL                température d'alerte en °C (défaut 0)
   HEURES               combien d'heures à l'avance regarder (défaut 36)
+  ICONE_URL            image affichée dans la notification (défaut : icône de l'appli
+                       publiée sur GitHub Pages, déduite du nom du dépôt)
 
 Usage : python verifier_gel.py          -> vérifie et alerte si besoin
         python verifier_gel.py --test   -> envoie une notification de test
@@ -58,11 +60,27 @@ def analyser(data, seuil, heures):
     return premier, mini, maintenant_local.date()
 
 
+def url_icone():
+    """Adresse publique de l'icône (ntfy la télécharge, elle doit donc être en ligne)."""
+    url = os.environ.get("ICONE_URL", "").strip()
+    if url:
+        return url
+    depot = os.environ.get("GITHUB_REPOSITORY", "")  # ex. "proprietaire/Application_Gel"
+    if "/" in depot:
+        proprio, nom = depot.split("/", 1)
+        return f"https://{proprio.lower()}.github.io/{nom}/icon-192.png"
+    return ""
+
+
 def envoyer(topic, titre, message, priorite=4):
-    corps = json.dumps({
+    donnees = {
         "topic": topic, "title": titre, "message": message,
         "tags": ["snowflake", "seedling"], "priority": priorite,
-    }).encode("utf-8")
+    }
+    icone = url_icone()
+    if icone:
+        donnees["icon"] = icone
+    corps = json.dumps(donnees).encode("utf-8")
     req = urllib.request.Request("https://ntfy.sh/", data=corps,
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as rep:

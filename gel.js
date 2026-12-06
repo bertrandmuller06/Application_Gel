@@ -86,7 +86,7 @@ const GEL = {
         await registration.showNotification('🥶 Brrr ! Rentrez les plantes 🪴', {
           body: GEL.messageAlerte(res),
           icon: './icon-192.png',
-          badge: './icon-192.png',
+          badge: './badge-96.png', // silhouette blanche : Android n'affiche que la forme dans la barre d'état
           tag: 'alerte-gel',
           renotify: true
         });

@@ -223,7 +223,7 @@ $('btnTest').onclick = async () => {
   if (!registration || !('Notification' in window)) return majEtatNotif();
   if (Notification.permission !== 'granted') await Notification.requestPermission();
   if (Notification.permission !== 'granted') return majEtatNotif();
-  registration.showNotification('❄️ Test Alerte Gel', { body: 'Les notifications fonctionnent.', icon: 'icon-192.png' });
+  registration.showNotification('❄️ Test Alerte Gel', { body: 'Les notifications fonctionnent.', icon: 'icon-192.png', badge: 'badge-96.png' });
 };
 
 (async () => {

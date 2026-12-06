@@ -59,6 +59,7 @@ C'est tout : ça tourne ensuite tout seul, tout l'hiver.
 Dans **Settings** → **Secrets and variables** → **Actions** → onglet **Variables** :
 - `SEUIL` : température d'alerte (défaut `0`). **Conseil :** mettez `1` ou `2`. La météo donne la température à 2 m du sol ; au ras des plantes il peut geler alors qu'il fait encore +1 ou +2 °C à cette hauteur.
 - `HEURES` : combien d'heures à l'avance regarder (défaut `36`).
+- `ICONE_URL` : image affichée dans la notification ntfy. Par défaut, c'est l'icône de l'appli publiée à l'étape 1 (`https://bertrandmuller06.github.io/Application_Gel/icon-192.png`) : rien à faire si GitHub Pages est activé. Sur Android l'image apparaît à côté du message ; l'appli ntfy pour iPhone ne l'affiche pas.
 
 Le même seuil se règle dans l'appli du téléphone.
 
@@ -91,5 +92,6 @@ python verifier_gel.py
 | `gel.js` | Lecture de la météo et détection du gel |
 | `sw.js` | Fonctionnement hors ligne et vérification en arrière-plan |
 | `manifest.webmanifest`, `icon-*.png` | Nom et icône de l'appli installée |
+| `badge-96.png` | Petit flocon blanc affiché dans la barre d'état avec la notification |
 | `verifier_gel.py` | Vérification automatique qui envoie l'alerte ntfy |
 | `.github/workflows/alerte-gel.yml` | Programme la vérification à 7 h et 17 h sur GitHub |
